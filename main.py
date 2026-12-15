@@ -30,10 +30,18 @@ _BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
 
 
 def _is_prime(n):
+    # Smaller deterministic base sets suffice below these bounds, saving
+    # several modular exponentiations on the many small factors _split sees.
+    if n < 1373653:
+        bases = (2, 3)
+    elif n < 4759123141:
+        bases = (2, 7, 61)
+    else:
+        bases = _BASES
     d = n - 1
     s = (d & -d).bit_length() - 1
     d >>= s
-    for a in _BASES:
+    for a in bases:
         a %= n
         if a == 0:
             continue
